@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Prophetic Nation - Devotional Tracker</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <!-- React -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        :root {
+          /* Premium Color Palette */
+          --midnight: #0a0e27;
+          --deep-navy: #1a1f3a;
+          --rich-purple: #5b3a8f;
+          --royal-gold: #d4af37;
+          --soft-gold: #f0e5c9;
+          --pearl: #f8f6f1;
+          --cream: #fffef9;
+          --charcoal: #2d2d2d;
+          --silver: #c0c0c8;
+          
+          /* Gradients */
+          --gradient-primary: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #2d1b4e 100%);
+          --gradient-gold: linear-gradient(135deg, #d4af37 0%, #f0d978 100%);
+          --gradient-card: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,246,241,0.98) 100%);
+          --gradient-overlay: linear-gradient(180deg, rgba(10,14,39,0) 0%, rgba(10,14,39,0.6) 100%);
+          
+          /* Shadows */
+          --shadow-sm: 0 2px 8px rgba(10,14,39,0.08);
+          --shadow-md: 0 4px 20px rgba(10,14,39,0.12);
+          --shadow-lg: 0 12px 40px rgba(10,14,39,0.15);
+          --shadow-xl: 0 20px 60px rgba(10,14,39,0.2);
+          --glow-gold: 0 0 30px rgba(212,175,55,0.3);
+        }
+
+        body {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          background: var(--midnight);
+          color: var(--charcoal);
+          line-height: 1.6;
+          overflow-x: hidden;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Animated Background */
+        .animated-background {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 0;
+          background: var(--gradient-primary);
+          overflow: hidden;
+        }
+
+        .animated-background::before {
+          content: '';
+          position: absolute;
+          top: -50%;
+          left: -50%;
+          width: 200%;
+          height: 200%;
+          background: 
+            radial-gradient(circle at 20% 50%, rgba(212,175,55,0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(91,58,143,0.15) 0%, transparent 50%),
+            radial-gradient(circle at 40% 20%, rgba(255,255,255,0.05) 0%, transparent 40%);
+          animation: drift 30s ease-in-out infinite;
+        }
+
+        @keyframes drift {
+          0%, 100% { transform: translate(0, 0) rotate(0deg); }
+          33% { transform: translate(30px, -30px) rotate(5deg); }
+          66% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+
+        .floating-shapes {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        .shape {
+          position: absolute;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 70%);
+          animation: float 20s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) { width: 300px; height: 300px; top: 10%; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 200px; height: 200px; top: 60%; left: 70%; animation-delay: 7s; }
+        .shape:nth-child(3) { width: 250px; height: 250px; top: 80%; left: 20%; animation-delay: 14s; }
+
+        @keyframes float {
+          0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+          50% { transform: translateY(-30px) scale(1.1); opacity: 0.6; }
+        }
+
+        /* App Container */
+        .app-container {
+          min-height: 100vh;
+          position: relative;
+          z-index: 2;
+        }
+
+        /* Premium Header */
+        .header {
+          background: rgba(10, 14, 39, 0.5);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+          padding: 2.5rem 2rem;
+          position: relative;
+          z-index: 100;
+        }
+
+        .header-content {
+          max-width: 1400px;
+          margin: 0 auto;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .brand {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .brand h1 {
+          font-family: 'Playfair Display', serif;
+          font-size: 2.5rem;
+          font-weight: 700;
+          background: var(--gradient-gold);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          letter-spacing: 0.5px;
+          position: relative;
+          animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.85; }
+        }
+
+        .brand .subtitle {
+          font-family: 'Lora', serif;
+          font-size: 1rem;
+          font-style: italic;
+          color: var(--soft-gold);
+          opacity: 0.9;
+        }
+
+        .user-menu {
+          display: flex;
+          align-items: center;
+          gap: 1.5rem;
+        }
+
+        .user-email {
+          color: var(--pearl);
+          font-size: 0.9rem;
+          font-weight: 500;
+        }
+
+        .logout-btn {
+          padding: 0.75rem 1.5rem;
+          background: rgba(255, 255, 255, 0.1);
+          border: 1px solid rgba(212, 175, 55, 0.3);
+          border-radius: 12px;
+          color: var(--soft-gold);
+          font-size: 0.9rem;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          backdrop-filter: blur(10px);
+        }
+
+        .logout-btn:hover {
+          background: rgba(212, 175, 55, 0.2);
+          border-color: var(--royal-gold);
+          transform: translateY(-2px);
+          box-shadow: var(--glow-gold);
+        }
+
+        /* Navigation Tabs */
+        .nav-container {
+          background: rgba(255, 255, 255, 0.05);
+          backdrop-filter: blur(20px);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          position: sticky;
+          top: 0;
+          z-index: 99;
+        }
+
+        .nav-tabs {
+          max-width: 1400px;
+          margin: 0 auto;
+          display: flex;
+          gap: 0.5rem;
+          padding: 0 2rem;
+        }
+
+        .nav-tab {
+          flex: 1;
+          padding: 1.2rem 1rem;
+          background: transparent;
+          border: none;
+          color: var(--silver);
+          font-size: 0.95rem;
+          font-weight: 500;
+          cursor: pointer;
+          position: relative;
+          transition: all 0.3s ease;
+          letter-spacing: 0.5px;
+        }
+
+        .nav-tab::before {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 0;
+          height: 3px;
+          background: var(--gradient-gold);
+          transform: translateX(-50%);
+          transition: width 0.3s ease;
+          border-radius: 3px 3px 0 0;
+        }
+
+        .nav-tab:hover {
+          color: var(--soft-gold);
+        }
+
+        .nav-tab.active {
+          color: var(--royal-gold);
+          font-weight: 600;
+        }
+
+        .nav-tab.active::before {
+          width: 60%;
+        }
+
+        /* Main Content */
+        .main-content {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 3rem 2rem;
+          position: relative;
+        }
+
+        .tab-content {
+          animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+          from { 
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        /* Premium Cards */
+        .cycle-card {
+          background: var(--gradient-card);
+          border-radius: 24px;
+          padding: 3rem;
+          margin-bottom: 3rem;
+          box-shadow: var(--shadow-xl);
+          border: 1px solid rgba(212, 175, 55, 0.1);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .cycle-card::before {
+          content: '';
+          position: absolute;
+          top: -50%;
+          right: -50%;
+          width: 200%;
+          height: 200%;
+          background: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 70%);
+          animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        .cycle-header {
+          font-family: 'Playfair Display', serif;
+          font-size: 2rem;
+          font-weight: 700;
+          color: var(--charcoal);
+          margin-bottom: 0.5rem;
+          position: relative;
+          z-index: 1;
+        }
+
+        .cycle-dates {
+          font-family: 'Lora', serif;
+          font-size: 1rem;
+          font-style: italic;
+          color: var(--rich-purple);
+          margin-bottom: 2rem;
+          position: relative;
+          z-index: 1;
+        }
+
+        /* Premium Progress Bar */
+        .progress-container {
+          position: relative;
+          height: 12px;
+          background: rgba(91, 58, 143, 0.1);
+          border-radius: 20px;
+          margin: 2rem 0;
+          overflow: hidden;
+          z-index: 1;
+        }
+
+        .progress-bar {
+          height: 100%;
+          background: var(--gradient-gold);
+          border-radius: 20px;
+          transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+          position: relative;
+          box-shadow: var(--glow-gold);
+        }
+
+        .progress-bar::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+          animation: shimmer-bar 2s infinite;
+        }
+
+        @keyframes shimmer-bar {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+
+        .progress-label {
+          position: absolute;
+          right: 1rem;
+          top: -2rem;
+          font-size: 1.5rem;
+          font-weight: 700;
+          background: var(--gradient-gold);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        /* Stats Grid */
+        .cycle-stats {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 1.5rem;
+          margin-top: 2rem;
+          position: relative;
+          z-index: 1;
+        }
+
+        .stat-card {
+          background: rgba(255, 255, 255, 0.6);
+          backdrop-filter: blur(10px);
+          border-radius: 16px;
+          padding: 2rem 1.5rem;
+          text-align: center;
+          border: 1px solid rgba(212, 175, 55, 0.15);
+          transition: all 0.3s ease;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .stat-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+          background: var(--gradient-gold);
+          transform: scaleX(0);
+          transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+          transform: translateY(-5px);
+          box-shadow: var(--shadow-lg);
+          border-color: var(--royal-gold);
+        }
+
+        .stat-card:hover::before {
+          transform: scaleX(1);
+        }
+
+        .stat-card h3 {
+          font-size: 0.85rem;
+          font-weight: 600;
+          color: var(--rich-purple);
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          margin-bottom: 1rem;
+        }
+
+        .stat-value {
+          font-family: 'Playfair Display', serif;
+          font-size: 3rem;
+          font-weight: 700;
+          color: var(--charcoal);
+          line-height: 1;
+        }
+
+        .stat-subtext {
+          font-size: 0.85rem;
+          color: var(--silver);
+          margin-top: 0.5rem;
+        }
+
+        /* Activities Grid */
+        .activities-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+          gap: 2rem;
+          margin-top: 2rem;
+        }
+
+        .activity-card {
+          background: var(--gradient-card);
+          border-radius: 20px;
+          padding: 2rem;
+          box-shadow: var(--shadow-md);
+          border: 1px solid rgba(212, 175, 55, 0.1);
+          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .activity-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: radial-gradient(circle at top right, rgba(212,175,55,0.05) 0%, transparent 60%);
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+
+        .activity-card:hover {
+          transform: translateY(-8px) scale(1.02);
+          box-shadow: var(--shadow-xl);
+          border-color: var(--royal-gold);
+        }
+
+        .activity-card:hover::before {
+          opacity: 1;
+        }
+
+        .activity-card.completed {
+          background: linear-gradient(145deg, rgba(212,175,55,0.08) 0%, rgba(248,246,241,0.98) 100%);
+          border-color: var(--royal-gold);
+          box-shadow: var(--glow-gold);
+        }
+
+        .activity-card.core-practice {
+          border-left: 4px solid var(--royal-gold);
+        }
+
+        .activity-card.today-highlight {
+          box-shadow: 0 0 40px rgba(212,175,55,0.4);
+          animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+          0%, 100% { box-shadow: 0 0 40px rgba(212,175,55,0.4); }
+          50% { box-shadow: 0 0 60px rgba(212,175,55,0.6); }
+        }
+
+        .activity-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          margin-bottom: 1.5rem;
+          gap: 1rem;
+        }
+
+        .activity-title {
+          font-family: 'Playfair Display', serif;
+          font-size: 1.3rem;
+          font-weight: 600;
+          color: var(--charcoal);
+          line-height: 1.3;
+          flex: 1;
+        }
+
+        .activity-day {
+          background: var(--gradient-gold);
+          color: var(--midnight);
+          padding: 0.5rem 1rem;
+          border-radius: 12px;
+          font-size: 0.8rem;
+          font-weight: 700;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          white-space: nowrap;
+          box-shadow: var(--shadow-sm);
+        }
+
+        .activity-duration {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          color: var(--rich-purple);
+          font-size: 0.95rem;
+          font-weight: 500;
+          margin-bottom: 1rem;
+        }
+
+        .activity-duration::before {
+          content: '⏱';
+          font-size: 1.2rem;
+        }
+
+        .streak-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          background: linear-gradient(135deg, rgba(212,175,55,0.15) 0%, rgba(212,175,55,0.05) 100%);
+          border: 1px solid rgba(212,175,55,0.3);
+          padding: 0.6rem 1.2rem;
+          border-radius: 12px;
+          font-weight: 600;
+          color: var(--charcoal);
+          margin-bottom: 1.5rem;
+        }
+
+        .streak-badge::before {
+          content: '🔥';
+          font-size: 1.2rem;
+          animation: flicker 2s ease-in-out infinite;
+        }
+
+        @keyframes flicker {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.1); }
+        }
+
+        .complete-btn {
+          width: 100%;
+          padding: 1rem;
+          background: var(--gradient-primary);
+          color: var(--soft-gold);
+          border: 1px solid rgba(212, 175, 55, 0.2);
+          border-radius: 14px;
+          font-size: 1rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          letter-spacing: 0.5px;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .complete-btn::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          background: rgba(255, 255, 255, 0.1);
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .complete-btn:hover::before {
+          width: 300px;
+          height: 300px;
+        }
+
+        .complete-btn:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 10px 30px rgba(10,14,39,0.3);
+          border-color: var(--royal-gold);
+        }
+
+        .complete-btn.completed {
+          background: var(--gradient-gold);
+          color: var(--midnight);
+          border-color: var(--royal-gold);
+          box-shadow: var(--glow-gold);
+        }
+
+        .complete-btn.completed::after {
+          content: '✓ ';
+          margin-right: 0.3rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 1.5rem;
+          background: rgba(255, 255, 255, 0.05);
+          backdrop-filter: blur(10px);
+          border-radius: 16px;
+          margin: 3rem 0 2rem 0;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-header:hover {
+          background: rgba(255, 255, 255, 0.08);
+          border-color: rgba(212, 175, 55, 0.2);
+        }
+
+        .section-header h2 {
+          font-family: 'Playfair Display', serif;
+          font-size: 1.8rem;
+          font-weight: 700;
+          color: var(--soft-gold);
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .section-icon {
+          font-size: 2rem;
+        }
+
+        .collapse-icon {
+          font-size: 1.5rem;
+          color: var(--royal-gold);
+          transition: transform 0.3s ease;
+        }
+
+        .collapse-icon.collapsed {
+          transform: rotate(180deg);
+        }
+
+        .collapsible-content {
+          max-height: 10000px;
+          overflow: hidden;
+          transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .collapsible-content.collapsed {
+          max-height: 0;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 2rem;
+          margin-bottom: 3rem;
+        }
+
+        .dashboard-card {
+          background: var(--gradient-card);
+          border-radius: 20px;
+          padding: 2.5rem 2rem;
+          box-shadow: var(--shadow-md);
+          border: 1px solid rgba(212, 175, 55, 0.1);
+          transition: all 0.3s ease;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .dashboard-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 6px;
+          height: 100%;
+          background: var(--gradient-gold);
+          transform: scaleY(0);
+          transition: transform 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+          transform: translateY(-5px);
+          box-shadow: var(--shadow-lg);
+        }
+
+        .dashboard-card:hover::before {
+          transform: scaleY(1);
+        }
+
+        /* Week Visual */
+        .week-visual {
+          background: var(--gradient-card);
+          border-radius: 20px;
+          padding: 2.5rem;
+          box-shadow: var(--shadow-md);
+          margin-top: 2rem;
+          border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .week-visual h3 {
+          font-family: 'Playfair Display', serif;
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: var(--charcoal);
+          margin-bottom: 2rem;
+        }
+
+        .week-days {
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+          gap: 1rem;
+        }
+
+        .week-day {
+          text-align: center;
+          padding: 1.5rem 1rem;
+          border-radius: 16px;
+          background: rgba(255, 255, 255, 0.5);
+          border: 1px solid rgba(212, 175, 55, 0.1);
+          transition: all 0.3s ease;
+        }
+
+        .week-day:hover {
+          transform: translateY(-3px);
+          box-shadow: var(--shadow-md);
+        }
+
+        .week-day.today {
+          background: var(--gradient-gold);
+          color: var(--midnight);
+          border-color: var(--royal-gold);
+          box-shadow: var(--glow-gold);
+          font-weight: 700;
+        }
+
+        .week-day.high {
+          background: linear-gradient(135deg, #4a7c59 0%, #5fa372 100%);
+          color: white;
+        }
+
+        .week-day.medium {
+          background: linear-gradient(135deg, #5b8fb9 0%, #7ba3cc 100%);
+          color: white;
+        }
+
+        .week-day.low {
+          background: linear-gradient(135deg, #d4a373 0%, #e0b589 100%);
+          color: white;
+        }
+
+        .week-day-name {
+          font-size: 0.85rem;
+          font-weight: 600;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          margin-bottom: 0.5rem;
+          opacity: 0.8;
+        }
+
+        .week-day-count {
+          font-family: 'Playfair Display', serif;
+          font-size: 2rem;
+          font-weight: 700;
+        }
+
+        /* Auth Screen */
+        .auth-container {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 2rem;
+        }
+
+        .auth-card {
+          background: var(--gradient-card);
+          border-radius: 24px;
+          padding: 4rem 3rem;
+          max-width: 500px;
+          width: 100%;
+          box-shadow: var(--shadow-xl);
+          border: 1px solid rgba(212, 175, 55, 0.15);
+          animation: fadeInUp 0.6s ease;
+        }
+
+        .auth-logo {
+          font-family: 'Playfair Display', serif;
+          font-size: 2.5rem;
+          font-weight: 700;
+          text-align: center;
+          background: var(--gradient-gold);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle {
+          font-family: 'Lora', serif;
+          font-size: 1rem;
+          font-style: italic;
+          text-align: center;
+          color: var(--rich-purple);
+          margin-bottom: 3rem;
+        }
+
+        .auth-tabs {
+          display: flex;
+          gap: 1rem;
+          margin-bottom: 2rem;
+          background: rgba(91, 58, 143, 0.05);
+          padding: 0.5rem;
+          border-radius: 12px;
+        }
+
+        .auth-tab {
+          flex: 1;
+          padding: 1rem;
+          background: transparent;
+          border: none;
+          color: var(--charcoal);
+          font-weight: 600;
+          cursor: pointer;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+        }
+
+        .auth-tab.active {
+          background: var(--gradient-gold);
+          color: var(--midnight);
+          box-shadow: var(--shadow-sm);
+        }
+
+        .auth-form {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+        }
+
+        .form-group label {
+          display: block;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: var(--charcoal);
+          margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+          width: 100%;
+          padding: 1rem;
+          border: 2px solid rgba(91, 58, 143, 0.2);
+          border-radius: 12px;
+          font-size: 1rem;
+          transition: all 0.3s ease;
+          background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-group input:focus {
+          outline: none;
+          border-color: var(--royal-gold);
+          box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .auth-button {
+          padding: 1.2rem;
+          background: var(--gradient-primary);
+          color: var(--soft-gold);
+          border: none;
+          border-radius: 12px;
+          font-size: 1rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          margin-top: 0.5rem;
+        }
+
+        .auth-button:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-lg);
+        }
+
+        .auth-button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        .auth-divider {
+          display: flex;
+          align-items: center;
+          margin: 2rem 0;
+          color: var(--silver);
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+          content: '';
+          flex: 1;
+          height: 1px;
+          background: linear-gradient(90deg, transparent, rgba(91,58,143,0.2), transparent);
+        }
+
+        .auth-divider span {
+          padding: 0 1rem;
+          font-size: 0.85rem;
+        }
+
+        .google-button {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 1rem;
+          padding: 1.2rem;
+          background: white;
+          border: 2px solid rgba(91, 58, 143, 0.2);
+          border-radius: 12px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .google-button:hover {
+          border-color: var(--royal-gold);
+          box-shadow: var(--shadow-md);
+        }
+
+        .error-message {
+          background: linear-gradient(135deg, rgba(199,62,62,0.1) 0%, rgba(199,62,62,0.05) 100%);
+          color: #c73e3e;
+          padding: 1rem;
+          border-radius: 12px;
+          border-left: 4px solid #c73e3e;
+          margin-bottom: 1rem;
+        }
+
+        .success-message {
+          background: linear-gradient(135deg, rgba(74,124,89,0.1) 0%, rgba(74,124,89,0.05) 100%);
+          color: #4a7c59;
+          padding: 1rem;
+          border-radius: 12px;
+          border-left: 4px solid #4a7c59;
+          margin-bottom: 1rem;
+        }
+
+        /* Loading */
+        .loading-screen {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: var(--gradient-primary);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          z-index: 9999;
+        }
+
+        .loading-spinner {
+          width: 60px;
+          height: 60px;
+          border: 4px solid rgba(212, 175, 55, 0.2);
+          border-top-color: var(--royal-gold);
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+          color: var(--soft-gold);
+          font-size: 1.2rem;
+          margin-top: 2rem;
+          font-weight: 500;
+          letter-spacing: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+          .brand h1 { font-size: 1.8rem; }
+          .header-content { flex-direction: column; gap: 1.5rem; }
+          .nav-tabs { flex-wrap: wrap; }
+          .activities-grid { grid-template-columns: 1fr; }
+          .dashboard-grid { grid-template-columns: 1fr; }
+          .week-days { grid-template-columns: repeat(7, 1fr); gap: 0.5rem; }
+          .week-day { padding: 1rem 0.5rem; }
+          .week-day-count { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Firebase Configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyD0c7peiqlfttt2o_svPw2ljt8wjFEmcuE",
+          authDomain: "the-prophetic-nation-s-tracker.firebaseapp.com",
+          projectId: "the-prophetic-nation-s-tracker",
+          storageBucket: "the-prophetic-nation-s-tracker.firebasestorage.app",
+          messagingSenderId: "896889570688",
+          appId: "1:896889570688:web:9079ca017838b60226ad65",
+          measurementId: "G-20PKJ0G0HN"
+        };
+
+        // Initialize Firebase
+        let app, auth, db;
+        try {
+          if (!firebase.apps.length) {
+            app = firebase.initializeApp(firebaseConfig);
+          } else {
+            app = firebase.app();
+          }
+          auth = firebase.auth();
+          db = firebase.firestore();
+        } catch (error) {
+          console.error("Firebase initialization error:", error);
+        }
+
+        // Constants
+        const corePractices = [
+          { day: 'Monday', title: 'Re-listen to Core Teachings', duration: 30 },
+          { day: 'Tuesday', title: 'Scriptural Engagement', duration: 30 },
+          { day: 'Wednesday', title: 'Stage Core Teaching with Quiet Time', duration: 20 },
+          { day: 'Thursday', title: 'Prayer Engagement', duration: 30 },
+          { day: 'Friday', title: 'Meditation and Confession', duration: 30 },
+          { day: 'Saturday', title: 'Prayer + Re-listen to Stage Core Teachings', duration: 45 }
+        ];
+
+        const additionalActivities = [
+          { title: 'Extra Prayer', duration: 20 },
+          { title: 'Bible Study', duration: 30 },
+          { title: 'Extended Meditation', duration: 30 },
+          { title: 'Acts of Service', duration: 60 },
+          { title: 'Fasting', duration: 0 },
+          { title: 'Attending Church Services', duration: 120 }
+        ];
+
+        // Utility Functions
+        const getTodayString = () => new Date().toISOString().split('T')[0];
+        const getCurrentDay = () => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()];
+        const daysBetween = (date1, date2) => Math.round(Math.abs((new Date(date1) - new Date(date2)) / (24 * 60 * 60 * 1000)));
+        const formatDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+        // Auth Screen Component
+        const AuthScreen = () => {
+          const [authMode, setAuthMode] = useState('login');
+          const [email, setEmail] = useState('');
+          const [password, setPassword] = useState('');
+          const [confirmPassword, setConfirmPassword] = useState('');
+          const [error, setError] = useState('');
+          const [success, setSuccess] = useState('');
+          const [loading, setLoading] = useState(false);
+
+          const handleEmailAuth = async (e) => {
+            e.preventDefault();
+            setError('');
+            setSuccess('');
+            setLoading(true);
+
+            try {
+              if (authMode === 'signup') {
+                if (password !== confirmPassword) {
+                  setError('Passwords do not match');
+                  setLoading(false);
+                  return;
+                }
+                if (password.length < 6) {
+                  setError('Password must be at least 6 characters');
+                  setLoading(false);
+                  return;
+                }
+                await auth.createUserWithEmailAndPassword(email, password);
+                setSuccess('Account created successfully!');
+              } else {
+                await auth.signInWithEmailAndPassword(email, password);
+                setSuccess('Logged in successfully!');
+              }
+            } catch (error) {
+              setError(error.message);
+            } finally {
+              setLoading(false);
+            }
+          };
+
+          const handleGoogleSignIn = async () => {
+            setError('');
+            setLoading(true);
+            try {
+              const provider = new firebase.auth.GoogleAuthProvider();
+              await auth.signInWithPopup(provider);
+              setSuccess('Logged in with Google!');
+            } catch (error) {
+              setError(error.message);
+            } finally {
+              setLoading(false);
+            }
+          };
+
+          return (
+            <div className="auth-container">
+              <div className="auth-card">
+                <h1 className="auth-logo">The Prophetic Nation</h1>
+                <p className="auth-subtitle">Devotional Practices Tracker</p>
+
+                <div className="auth-tabs">
+                  <button
+                    className={`auth-tab ${authMode === 'login' ? 'active' : ''}`}
+                    onClick={() => setAuthMode('login')}
+                  >
+                    Login
+                  </button>
+                  <button
+                    className={`auth-tab ${authMode === 'signup' ? 'active' : ''}`}
+                    onClick={() => setAuthMode('signup')}
+                  >
+                    Sign Up
+                  </button>
+                </div>
+
+                {error && <div className="error-message">{error}</div>}
+                {success && <div className="success-message">{success}</div>}
+
+                <form className="auth-form" onSubmit={handleEmailAuth}>
+                  <div className="form-group">
+                    <label htmlFor="email">Email</label>
+                    <input
+                      type="email"
+                      id="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      placeholder="your@email.com"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="password">Password</label>
+                    <input
+                      type="password"
+                      id="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      placeholder="••••••••"
+                      minLength={6}
+                    />
+                  </div>
+
+                  {authMode === 'signup' && (
+                    <div className="form-group">
+                      <label htmlFor="confirmPassword">Confirm Password</label>
+                      <input
+                        type="password"
+                        id="confirmPassword"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        placeholder="••••••••"
+                      />
+                    </div>
+                  )}
+
+                  <button type="submit" className="auth-button" disabled={loading}>
+                    {loading ? 'Processing...' : (authMode === 'login' ? 'Login' : 'Create Account')}
+                  </button>
+                </form>
+
+                <div className="auth-divider">
+                  <span>OR</span>
+                </div>
+
+                <button className="google-button" onClick={handleGoogleSignIn} disabled={loading}>
+                  <svg width="18" height="18" viewBox="0 0 18 18">
+                    <path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/>
+                    <path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/>
+                    <path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/>
+                    <path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/>
+                  </svg>
+                  Continue with Google
+                </button>
+              </div>
+            </div>
+          );
+        };
+
+        // Loading Screen
+        const LoadingScreen = () => (
+          <div className="loading-screen">
+            <div className="loading-spinner"></div>
+            <div className="loading-text">LOADING...</div>
+          </div>
+        );
+
+        // Main App
+        const DevotionalTracker = () => {
+          const [user, setUser] = useState(null);
+          const [loading, setLoading] = useState(true);
+          const [activeTab, setActiveTab] = useState('today');
+          const [trackerData, setTrackerData] = useState({
+            cycleStart: '2026-02-07',
+            cycleEnd: '2026-04-25',
+            completions: {},
+            streaks: {},
+            customActivities: []
+          });
+          const [customName, setCustomName] = useState('');
+          const [customDuration, setCustomDuration] = useState('');
+          const [sectionsCollapsed, setSectionsCollapsed] = useState({
+            core: false,
+            additional: false,
+            custom: false
+          });
+
+          useEffect(() => {
+            const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+              setUser(currentUser);
+              setLoading(false);
+            });
+            return () => unsubscribe();
+          }, []);
+
+          useEffect(() => {
+            if (!user) return;
+
+            const unsubscribe = db.collection('users')
+              .doc(user.uid)
+              .onSnapshot((doc) => {
+                if (doc.exists) {
+                  const data = doc.data();
+                  setTrackerData({
+                    cycleStart: data.cycleStart || '2026-02-07',
+                    cycleEnd: data.cycleEnd || '2026-04-25',
+                    completions: data.completions || {},
+                    streaks: data.streaks || {},
+                    customActivities: data.customActivities || []
+                  });
+                } else {
+                  db.collection('users').doc(user.uid).set({
+                    cycleStart: '2026-02-07',
+                    cycleEnd: '2026-04-25',
+                    completions: {},
+                    streaks: {},
+                    customActivities: [],
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                  });
+                }
+              });
+
+            return () => unsubscribe();
+          }, [user]);
+
+          const saveToFirestore = async (newData) => {
+            if (!user) return;
+            try {
+              await db.collection('users').doc(user.uid).update({
+                ...newData,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+            } catch (error) {
+              console.error("Error saving data:", error);
+            }
+          };
+
+          const handleLogout = async () => {
+            try {
+              await auth.signOut();
+            } catch (error) {
+              console.error("Logout error:", error);
+            }
+          };
+
+          const isCompletedToday = (activityKey) => {
+            const today = getTodayString();
+            return trackerData.completions[today]?.includes(activityKey) || false;
+          };
+
+          const getStreak = (activityKey) => {
+            return trackerData.streaks[activityKey] || 0;
+          };
+
+          const updateStreak = (activityKey) => {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+            const currentStreak = trackerData.streaks[activityKey] || 0;
+            const wasCompletedYesterday = trackerData.completions[yesterdayStr]?.includes(activityKey);
+
+            return wasCompletedYesterday ? currentStreak + 1 : 1;
+          };
+
+          const toggleCompletion = (activityKey) => {
+            const today = getTodayString();
+            const newData = { ...trackerData };
+
+            if (!newData.completions[today]) {
+              newData.completions[today] = [];
+            }
+
+            const index = newData.completions[today].indexOf(activityKey);
+
+            if (index > -1) {
+              newData.completions[today].splice(index, 1);
+            } else {
+              newData.completions[today].push(activityKey);
+              newData.streaks[activityKey] = updateStreak(activityKey);
+            }
+
+            setTrackerData(newData);
+            saveToFirestore({
+              completions: newData.completions,
+              streaks: newData.streaks
+            });
+          };
+
+          const addCustomActivity = () => {
+            if (!customName.trim()) {
+              alert('Please enter an activity name');
+              return;
+            }
+
+            const newData = { ...trackerData };
+            newData.customActivities.push({
+              name: customName,
+              duration: parseInt(customDuration) || 0
+            });
+
+            setTrackerData(newData);
+            saveToFirestore({
+              customActivities: newData.customActivities
+            });
+
+            setCustomName('');
+            setCustomDuration('');
+          };
+
+          const calculateCycleProgress = () => {
+            const today = getTodayString();
+            const totalDays = daysBetween(trackerData.cycleStart, trackerData.cycleEnd);
+            const daysElapsed = daysBetween(trackerData.cycleStart, today);
+            const daysRemaining = Math.max(0, daysBetween(today, trackerData.cycleEnd));
+            const percentage = Math.min(100, Math.round((daysElapsed / totalDays) * 100));
+
+            return { daysElapsed, daysRemaining, percentage };
+          };
+
+          const calculateDashboardStats = () => {
+            const today = new Date();
+            const weekAgo = new Date(today);
+            weekAgo.setDate(today.getDate() - 6);
+
+            let weeklyPractices = 0;
+            let weeklyCorePractices = 0;
+            let weeklyAdditional = 0;
+            const activeDays = new Set();
+
+            for (let d = new Date(weekAgo); d <= today; d.setDate(d.getDate() + 1)) {
+              const dateStr = d.toISOString().split('T')[0];
+              if (trackerData.completions[dateStr]) {
+                const completions = trackerData.completions[dateStr];
+                weeklyPractices += completions.length;
+                activeDays.add(dateStr);
+
+                completions.forEach(key => {
+                  if (key.startsWith('core-')) weeklyCorePractices++;
+                  else if (key.startsWith('additional-')) weeklyAdditional++;
+                });
+              }
+            }
+
+            const corePercentage = Math.round((weeklyCorePractices / (7 * corePractices.length)) * 100);
+
+            return {
+              weeklyPractices,
+              corePercentage,
+              weeklyAdditional,
+              activeDaysCount: activeDays.size
+            };
+          };
+
+          const calculateLifetimeStats = () => {
+            const totalDays = Object.keys(trackerData.completions).length;
+            let totalPractices = 0;
+            Object.values(trackerData.completions).forEach(day => {
+              totalPractices += day.length;
+            });
+            const avgDaily = totalDays > 0 ? (totalPractices / totalDays).toFixed(1) : '0';
+
+            let currentStreak = 0;
+            const todayStr = getTodayString();
+            let checkDate = new Date(todayStr);
+
+            while (true) {
+              const dateStr = checkDate.toISOString().split('T')[0];
+              if (trackerData.completions[dateStr] && trackerData.completions[dateStr].length > 0) {
+                currentStreak++;
+                checkDate.setDate(checkDate.getDate() - 1);
+              } else {
+                break;
+              }
+            }
+
+            return { totalDays, totalPractices, avgDaily, currentStreak };
+          };
+
+          const get7DayData = () => {
+            const today = new Date();
+            const days = [];
+
+            for (let i = 6; i >= 0; i--) {
+              const date = new Date(today);
+              date.setDate(today.getDate() - i);
+              const dateStr = date.toISOString().split('T')[0];
+              const count = trackerData.completions[dateStr]?.length || 0;
+              const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
+              const isToday = dateStr === getTodayString();
+
+              days.push({ dayName, count, isToday });
+            }
+
+            return days;
+          };
+
+          const toggleSection = (section) => {
+            setSectionsCollapsed(prev => ({
+              ...prev,
+              [section]: !prev[section]
+            }));
+          };
+
+          if (loading) {
+            return <LoadingScreen />;
+          }
+
+          if (!user) {
+            return <AuthScreen />;
+          }
+
+          const cycleProgress = calculateCycleProgress();
+          const dashboardStats = calculateDashboardStats();
+          const lifetimeStats = calculateLifetimeStats();
+          const weekData = get7DayData();
+          const currentDay = getCurrentDay();
+
+          const StatCard = ({ label, value, subtext }) => (
+            <div className="stat-card">
+              <h3>{label}</h3>
+              <div className="stat-value">{value}</div>
+              {subtext && <div className="stat-subtext">{subtext}</div>}
+            </div>
+          );
+
+          const WeekDay = ({ dayName, count, isToday }) => {
+            let className = 'week-day';
+            if (isToday) className += ' today';
+            else if (count >= 5) className += ' high';
+            else if (count >= 3) className += ' medium';
+            else if (count > 0) className += ' low';
+
+            return (
+              <div className={className}>
+                <div className="week-day-name">{dayName}</div>
+                <div className="week-day-count">{count}</div>
+              </div>
+            );
+          };
+
+          const ActivityCard = ({ title, activityKey, duration, day, isToday, isCompleted, streak, onToggle, isCore }) => {
+            return (
+              <div className={`activity-card ${isCompleted ? 'completed' : ''} ${isCore ? 'core-practice' : ''} ${isToday ? 'today-highlight' : ''}`}>
+                <div className="activity-header">
+                  <div className="activity-title">{title}</div>
+                  {day && <div className="activity-day">{day}</div>}
+                </div>
+                <div className="activity-duration">
+                  {duration > 0 ? `${duration} minutes` : 'As needed'}
+                </div>
+                {streak > 0 && (
+                  <div className="streak-badge">
+                    {streak} day streak
+                  </div>
+                )}
+                <button
+                  className={`complete-btn ${isCompleted ? 'completed' : ''}`}
+                  onClick={() => onToggle(activityKey)}
+                >
+                  {isCompleted ? 'Completed' : 'Mark as Complete'}
+                </button>
+              </div>
+            );
+          };
+
+          return (
+            <div className="app-container">
+              <header className="header">
+                <div className="header-content">
+                  <div className="brand">
+                    <h1>The Prophetic Nation</h1>
+                    <p className="subtitle">Devotional Practices Tracker</p>
+                  </div>
+                  <div className="user-menu">
+                    <span className="user-email">{user.email}</span>
+                    <button className="logout-btn" onClick={handleLogout}>
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              <div className="nav-container">
+                <nav className="nav-tabs">
+                  <button
+                    className={`nav-tab ${activeTab === 'today' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('today')}
+                  >
+                    Today
+                  </button>
+                  <button
+                    className={`nav-tab ${activeTab === 'dashboard' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('dashboard')}
+                  >
+                    Dashboard
+                  </button>
+                  <button
+                    className={`nav-tab ${activeTab === 'analytics' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('analytics')}
+                  >
+                    Analytics
+                  </button>
+                  <button
+                    className={`nav-tab ${activeTab === 'custom' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('custom')}
+                  >
+                    Custom Activities
+                  </button>
+                </nav>
+              </div>
+
+              <main className="main-content">
+                {activeTab === 'today' && (
+                  <div className="tab-content">
+                    <div className="cycle-card">
+                      <h2 className="cycle-header">3-Month Devotional Cycle</h2>
+                      <p className="cycle-dates">
+                        {formatDate(trackerData.cycleStart)} - {formatDate(trackerData.cycleEnd)}
+                      </p>
+
+                      <div className="progress-container">
+                        <div className="progress-label">{cycleProgress.percentage}%</div>
+                        <div className="progress-bar" style={{ width: `${cycleProgress.percentage}%` }}></div>
+                      </div>
+
+                      <div className="cycle-stats">
+                        <StatCard label="Days Completed" value={cycleProgress.daysElapsed} />
+                        <StatCard label="Days Remaining" value={cycleProgress.daysRemaining} />
+                        <StatCard label="Overall Progress" value={`${cycleProgress.percentage}%`} />
+                      </div>
+                    </div>
+
+                    <div className="section-header" onClick={() => toggleSection('core')}>
+                      <h2><span className="section-icon">📖</span> Core Devotional Practices</h2>
+                      <span className={`collapse-icon ${sectionsCollapsed.core ? 'collapsed' : ''}`}>▼</span>
+                    </div>
+                    <div className={`collapsible-content ${sectionsCollapsed.core ? 'collapsed' : ''}`}>
+                      <div className="activities-grid">
+                        {corePractices.map((practice, index) => {
+                          const key = `core-${index}`;
+                          return (
+                            <ActivityCard
+                              key={key}
+                              title={practice.title}
+                              activityKey={key}
+                              duration={practice.duration}
+                              day={practice.day}
+                              isToday={practice.day === currentDay}
+                              isCompleted={isCompletedToday(key)}
+                              streak={getStreak(key)}
+                              onToggle={toggleCompletion}
+                              isCore={true}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="section-header" onClick={() => toggleSection('additional')}>
+                      <h2><span className="section-icon">✨</span> Additional Spiritual Activities</h2>
+                      <span className={`collapse-icon ${sectionsCollapsed.additional ? 'collapsed' : ''}`}>▼</span>
+                    </div>
+                    <div className={`collapsible-content ${sectionsCollapsed.additional ? 'collapsed' : ''}`}>
+                      <div className="activities-grid">
+                        {additionalActivities.map((activity, index) => {
+                          const key = `additional-${index}`;
+                          return (
+                            <ActivityCard
+                              key={key}
+                              title={activity.title}
+                              activityKey={key}
+                              duration={activity.duration}
+                              isCompleted={isCompletedToday(key)}
+                              streak={getStreak(key)}
+                              onToggle={toggleCompletion}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'dashboard' && (
+                  <div className="tab-content">
+                    <div className="section-header">
+                      <h2><span className="section-icon">📊</span> Weekly Overview</h2>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="dashboard-card">
+                        <h3>Total Practices</h3>
+                        <div className="stat-value">{dashboardStats.weeklyPractices}</div>
+                        <div className="stat-subtext">This Week</div>
+                      </div>
+                      <div className="dashboard-card">
+                        <h3>Core Practices</h3>
+                        <div className="stat-value">{dashboardStats.corePercentage}%</div>
+                        <div className="stat-subtext">Completion Rate</div>
+                      </div>
+                      <div className="dashboard-card">
+                        <h3>Additional Activities</h3>
+                        <div className="stat-value">{dashboardStats.weeklyAdditional}</div>
+                        <div className="stat-subtext">Completed</div>
+                      </div>
+                      <div className="dashboard-card">
+                        <h3>Active Days</h3>
+                        <div className="stat-value">{dashboardStats.activeDaysCount}</div>
+                        <div className="stat-subtext">Days Tracked</div>
+                      </div>
+                    </div>
+
+                    <div className="week-visual">
+                      <h3>7-Day Activity Overview</h3>
+                      <div className="week-days">
+                        {weekData.map((day, index) => (
+                          <WeekDay
+                            key={index}
+                            dayName={day.dayName}
+                            count={day.count}
+                            isToday={day.isToday}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="section-header" style={{marginTop: '3rem'}}>
+                      <h2><span className="section-icon">🏆</span> Lifetime Statistics</h2>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="dashboard-card">
+                        <h3>Total Days Tracked</h3>
+                        <div className="stat-value">{lifetimeStats.totalDays}</div>
+                        <div className="stat-subtext">Since Beginning</div>
+                      </div>
+                      <div className="dashboard-card">
+                        <h3>Total Practices</h3>
+                        <div className="stat-value">{lifetimeStats.totalPractices}</div>
+                        <div className="stat-subtext">All Time</div>
+                      </div>
+                      <div className="dashboard-card">
+                        <h3>Average Daily</h3>
+                        <div className="stat-value">{lifetimeStats.avgDaily}</div>
+                        <div className="stat-subtext">Practices Per Day</div>
+                      </div>
+                      <div className="dashboard-card">
+                        <h3>Current Streak</h3>
+                        <div className="stat-value">{lifetimeStats.currentStreak} 🔥</div>
+                        <div className="stat-subtext">Consecutive Days</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'analytics' && (
+                  <div className="tab-content">
+                    <div className="section-header">
+                      <h2><span className="section-icon">📈</span> Activity Streaks</h2>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      {[
+                        ...corePractices.map((p, i) => ({ name: p.title, key: `core-${i}` })),
+                        ...additionalActivities.map((a, i) => ({ name: a.title, key: `additional-${i}` })),
+                        ...trackerData.customActivities.map((a, i) => ({ name: a.name, key: `custom-${i}` }))
+                      ].map((activity, index) => {
+                        const streak = getStreak(activity.key);
+                        return (
+                          <div key={index} className="dashboard-card">
+                            <h3>{activity.name}</h3>
+                            <div className="stat-value">{streak > 0 ? `🔥 ${streak}` : '0'}</div>
+                            <div className="stat-subtext">{streak > 0 ? 'Day Streak' : 'No streak yet'}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'custom' && (
+                  <div className="tab-content">
+                    <div className="cycle-card">
+                      <h2 className="cycle-header">➕ Add Custom Activity</h2>
+                      <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '2rem'}}>
+                        <div className="form-group">
+                          <label>Activity Name</label>
+                          <input
+                            type="text"
+                            placeholder="e.g., Journaling"
+                            value={customName}
+                            onChange={(e) => setCustomName(e.target.value)}
+                          />
+                        </div>
+                        <div className="form-group">
+                          <label>Duration (minutes)</label>
+                          <input
+                            type="number"
+                            placeholder="e.g., 30"
+                            value={customDuration}
+                            onChange={(e) => setCustomDuration(e.target.value)}
+                          />
+                        </div>
+                        <button className="auth-button" onClick={addCustomActivity}>
+                          Add Activity
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="section-header" onClick={() => toggleSection('custom')}>
+                      <h2><span className="section-icon">📝</span> Your Custom Activities</h2>
+                      <span className={`collapse-icon ${sectionsCollapsed.custom ? 'collapsed' : ''}`}>▼</span>
+                    </div>
+                    <div className={`collapsible-content ${sectionsCollapsed.custom ? 'collapsed' : ''}`}>
+                      {trackerData.customActivities.length === 0 ? (
+                        <p style={{ textAlign: 'center', color: 'var(--silver)', padding: '3rem' }}>
+                          No custom activities yet. Add one above!
+                        </p>
+                      ) : (
+                        <div className="activities-grid">
+                          {trackerData.customActivities.map((activity, index) => {
+                            const key = `custom-${index}`;
+                            return (
+                              <ActivityCard
+                                key={key}
+                                title={activity.name}
+                                activityKey={key}
+                                duration={activity.duration}
+                                isCompleted={isCompletedToday(key)}
+                                streak={getStreak(key)}
+                                onToggle={toggleCompletion}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </main>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<DevotionalTracker />);
+    </script>
+</body>
+</html>
